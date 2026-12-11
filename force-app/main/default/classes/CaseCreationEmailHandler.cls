@@ -1,15 +1,4 @@
-/**
- * @description       : 
- * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
- * @group             : 
- * @last modified on  : 02-24-2026
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
-**/
 public without sharing class CaseCreationEmailHandler {
-
-    // =========================================================================
-    // METHOD 1: Update Supervisor User (Runs Synchronously)
-    // =========================================================================
     public static void linkSupervisorUser(List<Case> newCases) {
         try {
             Set<Id> projectIds = new Set<Id>();
@@ -48,28 +37,31 @@ public without sharing class CaseCreationEmailHandler {
                 }
             }
         } catch (Exception e) {
-            System.debug('⚠️ Error linking Supervisor User: ' + e.getMessage());
+            System.debug('Error linking Supervisor User: ' + e.getMessage());
         }
     }
 
-    // =========================================================================
-    // METHOD 2: Send Creation Emails (Runs Asynchronously / @future)
-    // =========================================================================
     @future(callout=true)
     public static void sendProjectEmails(Set<Id> caseIds) {
         try {
             List<Case> caseList = [
-                SELECT Id, Project__c, Project_Client_Email__c, Supervisor_Email__c 
-                FROM Case 
+                SELECT Id, Project__c, Project_Client_Email__c, Supervisor_Email__c,
+                    Opportunity__c, ContactId, Client_Email__c, Opportunity_Supervisor_Email__c
+                FROM Case
                 WHERE Id IN :caseIds
             ];
 
-            String clientTemplateName = 'Client_Case_Template';
-            String supervisorTemplateName = 'Supervisor_Case_Template';
-            
+            Set<String> templateNames = new Set<String>{
+                System.Label.Arelia_Client_Case_Template,
+                System.Label.Arelia_Opportunity_Client_Case_Template,
+                System.Label.Arelia_Supervisor_Case_Template,
+                System.Label.Arelia_Opportunity_Supervisor_Case_Template
+            };
             Map<String, Id> templateMap = new Map<String, Id>();
-            for (EmailTemplate et : [SELECT Id, DeveloperName FROM EmailTemplate 
-                                     WHERE DeveloperName IN (:clientTemplateName, :supervisorTemplateName)]) {
+            for (EmailTemplate et : [
+                SELECT Id, DeveloperName FROM EmailTemplate
+                WHERE DeveloperName IN :templateNames
+            ]) {
                 templateMap.put(et.DeveloperName, et.Id);
             }
 
@@ -84,8 +76,8 @@ public without sharing class CaseCreationEmailHandler {
             try {
                 dummyContact = [SELECT Id, Email FROM Contact LIMIT 1];
             } catch (Exception e) {
-                System.debug('❌ No Contact found in Org.');
-                return; 
+                System.debug('No Contact found in Org.');
+                return;
             }
 
             Id orgWideEmailId = null;
@@ -97,25 +89,34 @@ public without sharing class CaseCreationEmailHandler {
             List<Messaging.SingleEmailMessage> mailsToSend = new List<Messaging.SingleEmailMessage>();
 
             for (Case c : caseList) {
-                if (String.isNotBlank(c.Project_Client_Email__c) && templateMap.containsKey(clientTemplateName)) {
+                String clientTemplateName = getCreationClientTemplateName(c);
+                Boolean opportunityOnly = isOpportunityOnly(c);
+                String clientEmail = opportunityOnly ? c.Client_Email__c : c.Project_Client_Email__c;
+                if (String.isNotBlank(clientEmail) && templateMap.containsKey(clientTemplateName)) {
                     Messaging.SingleEmailMessage clientMail = new Messaging.SingleEmailMessage();
                     clientMail.setTemplateId(templateMap.get(clientTemplateName));
-                    clientMail.setWhatId(c.Id); 
-                    clientMail.setTargetObjectId(dummyContact.Id); 
-                    clientMail.setTreatTargetObjectAsRecipient(false); 
-                    clientMail.setToAddresses(new List<String>{c.Project_Client_Email__c});
+                    clientMail.setWhatId(c.Id);
+                    clientMail.setTargetObjectId(
+                        opportunityOnly && c.ContactId != null ? c.ContactId : dummyContact.Id
+                    );
+                    clientMail.setTreatTargetObjectAsRecipient(false);
+                    clientMail.setToAddresses(new List<String>{clientEmail});
                     if (orgWideEmailId != null) clientMail.setOrgWideEmailAddressId(orgWideEmailId);
                     clientMail.setSaveAsActivity(false);
                     mailsToSend.add(clientMail);
                 }
 
-                if (String.isNotBlank(c.Supervisor_Email__c) && templateMap.containsKey(supervisorTemplateName)) {
+                String supervisorTemplateName = getCreationSupervisorTemplateName(c);
+                String supervisorEmail = opportunityOnly ? c.Opportunity_Supervisor_Email__c : c.Supervisor_Email__c;
+                if (String.isNotBlank(supervisorEmail) && templateMap.containsKey(supervisorTemplateName)) {
                     Messaging.SingleEmailMessage supervisorMail = new Messaging.SingleEmailMessage();
                     supervisorMail.setTemplateId(templateMap.get(supervisorTemplateName));
                     supervisorMail.setWhatId(c.Id);
-                    supervisorMail.setTargetObjectId(dummyContact.Id);
+                    supervisorMail.setTargetObjectId(
+                        opportunityOnly && c.ContactId != null ? c.ContactId : dummyContact.Id
+                    );
                     supervisorMail.setTreatTargetObjectAsRecipient(false);
-                    supervisorMail.setToAddresses(new List<String>{c.Supervisor_Email__c});
+                    supervisorMail.setToAddresses(new List<String>{supervisorEmail});
                     if (!managerEmails.isEmpty()) {
                         supervisorMail.setCcAddresses(managerEmails);
                     }
@@ -128,54 +129,82 @@ public without sharing class CaseCreationEmailHandler {
             if (!mailsToSend.isEmpty()) {
                 Messaging.sendEmail(mailsToSend, false);
             }
-
         } catch (Exception ex) {
-            System.debug('❌ Email Handler Error: ' + ex.getMessage());
+            System.debug('Email Handler Error: ' + ex.getMessage());
         }
     }
 
-    // =========================================================================
-    // METHOD 3: Send Closure Emails (Runs Asynchronously / @future)
-    // NEW ADDITION: Uses exactly the same logic, but with the Closure templates.
-    // =========================================================================
+    private static Boolean isOpportunityOnly(Case supportCase) {
+        return supportCase.Project__c == null && supportCase.Opportunity__c != null;
+    }
+
+    @TestVisible
+    private static String getCreationClientTemplateName(Case supportCase) {
+        return isOpportunityOnly(supportCase)
+            ? System.Label.Arelia_Opportunity_Client_Case_Template
+            : System.Label.Arelia_Client_Case_Template;
+    }
+
+    @TestVisible
+    private static String getCreationSupervisorTemplateName(Case supportCase) {
+        return isOpportunityOnly(supportCase)
+            ? System.Label.Arelia_Opportunity_Supervisor_Case_Template
+            : System.Label.Arelia_Supervisor_Case_Template;
+    }
+
+    @TestVisible
+    private static String getClosureClientTemplateName(Case supportCase) {
+        return isOpportunityOnly(supportCase)
+            ? System.Label.Arelia_Opportunity_Case_Closure_Client_Template
+            : System.Label.Arelia_Case_Closure_Client_Template;
+    }
+
+    @TestVisible
+    private static String getClosureSupervisorTemplateName(Case supportCase) {
+        return isOpportunityOnly(supportCase)
+            ? System.Label.Arelia_Opportunity_Case_Closure_Supervisor_Template
+            : System.Label.Arelia_Case_Closure_Supervisor_Template;
+    }
+
     @future(callout=true)
     public static void sendClosureEmails(Set<Id> caseIds) {
         try {
-            // 1. Re-query Cases 
             List<Case> caseList = [
-                SELECT Id, Project__c, Project_Client_Email__c, Supervisor_Email__c 
-                FROM Case 
+                SELECT Id, Project__c, Project_Client_Email__c, Supervisor_Email__c,
+                    Opportunity__c, ContactId, Client_Email__c, Opportunity_Supervisor_Email__c
+                FROM Case
                 WHERE Id IN :caseIds
             ];
 
-            // 2. Get NEW Templates
-            String clientTemplateName = 'Case_Closure_Client_Template';
-            String supervisorTemplateName = 'Case_Closure_Supervisor_Template';
-            
+            Set<String> templateNames = new Set<String>{
+                System.Label.Arelia_Case_Closure_Client_Template,
+                System.Label.Arelia_Opportunity_Case_Closure_Client_Template,
+                System.Label.Arelia_Case_Closure_Supervisor_Template,
+                System.Label.Arelia_Opportunity_Case_Closure_Supervisor_Template
+            };
             Map<String, Id> templateMap = new Map<String, Id>();
-            for (EmailTemplate et : [SELECT Id, DeveloperName FROM EmailTemplate 
-                                     WHERE DeveloperName IN (:clientTemplateName, :supervisorTemplateName)]) {
+            for (EmailTemplate et : [
+                SELECT Id, DeveloperName FROM EmailTemplate
+                WHERE DeveloperName IN :templateNames
+            ]) {
                 templateMap.put(et.DeveloperName, et.Id);
             }
 
             if (templateMap.isEmpty()) return;
 
-            // 3. Get Manager Emails
             List<String> managerEmails = new List<String>();
             if (String.isNotBlank(System.Label.Arelia_Living_Enrollment_Members)) {
                 managerEmails = System.Label.Arelia_Living_Enrollment_Members.split(',');
             }
 
-            // 4. Get Dummy Contact 
             Contact dummyContact;
             try {
                 dummyContact = [SELECT Id, Email FROM Contact LIMIT 1];
             } catch (Exception e) {
-                System.debug('❌ No Contact found in Org.');
-                return; 
+                System.debug('No Contact found in Org.');
+                return;
             }
 
-            // 5. Get Org-Wide Email Address 
             Id orgWideEmailId = null;
             try {
                 OrgWideEmailAddress owea = [SELECT Id FROM OrgWideEmailAddress LIMIT 1];
@@ -184,48 +213,55 @@ public without sharing class CaseCreationEmailHandler {
 
             List<Messaging.SingleEmailMessage> mailsToSend = new List<Messaging.SingleEmailMessage>();
 
-            // 6. Build Emails
             for (Case c : caseList) {
-                
-                // --- A. Closure Client Email ---
-                if (String.isNotBlank(c.Project_Client_Email__c) && templateMap.containsKey(clientTemplateName)) {
+                String clientTemplateName = getClosureClientTemplateName(c);
+                Boolean opportunityOnly = isOpportunityOnly(c);
+                String clientEmail = opportunityOnly ? c.Client_Email__c : c.Project_Client_Email__c;
+                if (String.isNotBlank(clientEmail) && templateMap.containsKey(clientTemplateName)) {
                     Messaging.SingleEmailMessage clientMail = new Messaging.SingleEmailMessage();
                     clientMail.setTemplateId(templateMap.get(clientTemplateName));
-                    clientMail.setWhatId(c.Id); 
-                    clientMail.setTargetObjectId(dummyContact.Id); 
-                    clientMail.setTreatTargetObjectAsRecipient(false); 
-                    clientMail.setToAddresses(new List<String>{c.Project_Client_Email__c});
+                    clientMail.setWhatId(c.Id);
+                    clientMail.setTargetObjectId(
+                        opportunityOnly && c.ContactId != null ? c.ContactId : dummyContact.Id
+                    );
+                    clientMail.setTreatTargetObjectAsRecipient(false);
+                    clientMail.setToAddresses(new List<String>{clientEmail});
                     if (orgWideEmailId != null) clientMail.setOrgWideEmailAddressId(orgWideEmailId);
                     clientMail.setSaveAsActivity(false);
                     mailsToSend.add(clientMail);
                 }
 
-                // --- B. Closure Supervisor Email (+ Manager CC) ---
-                if (String.isNotBlank(c.Supervisor_Email__c) && templateMap.containsKey(supervisorTemplateName)) {
+                String supervisorTemplateName = getClosureSupervisorTemplateName(c);
+                String supervisorEmail = opportunityOnly ? c.Opportunity_Supervisor_Email__c : c.Supervisor_Email__c;
+                if (String.isNotBlank(supervisorEmail) && templateMap.containsKey(supervisorTemplateName)) {
                     Messaging.SingleEmailMessage supervisorMail = new Messaging.SingleEmailMessage();
                     supervisorMail.setTemplateId(templateMap.get(supervisorTemplateName));
                     supervisorMail.setWhatId(c.Id);
-                    supervisorMail.setTargetObjectId(dummyContact.Id);
+                    supervisorMail.setTargetObjectId(
+                        opportunityOnly && c.ContactId != null ? c.ContactId : dummyContact.Id
+                    );
                     supervisorMail.setTreatTargetObjectAsRecipient(false);
-                    supervisorMail.setToAddresses(new List<String>{c.Supervisor_Email__c});
-                    
+                    supervisorMail.setToAddresses(new List<String>{supervisorEmail});
                     if (!managerEmails.isEmpty()) {
                         supervisorMail.setCcAddresses(managerEmails);
                     }
-                    
                     if (orgWideEmailId != null) supervisorMail.setOrgWideEmailAddressId(orgWideEmailId);
                     supervisorMail.setSaveAsActivity(false);
                     mailsToSend.add(supervisorMail);
                 }
             }
 
-            // 7. Send All Emails
             if (!mailsToSend.isEmpty()) {
-                Messaging.sendEmail(mailsToSend, false);
+                for (Messaging.SendEmailResult result : Messaging.sendEmail(mailsToSend, false)) {
+                    if (!result.isSuccess()) {
+                        for (Messaging.SendEmailError error : result.getErrors()) {
+                            System.debug(LoggingLevel.ERROR, 'Closure email failed: ' + error.getStatusCode());
+                        }
+                    }
+                }
             }
-
         } catch (Exception ex) {
-            System.debug('❌ Closure Email Handler Error: ' + ex.getMessage());
+            System.debug('Closure Email Handler Error: ' + ex.getMessage());
         }
     }
 }

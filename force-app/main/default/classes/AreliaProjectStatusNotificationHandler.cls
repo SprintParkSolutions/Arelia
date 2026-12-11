@@ -180,6 +180,143 @@ public with sharing class AreliaProjectStatusNotificationHandler {
     }
 
 
+
+    // =========================================================
+    // WEEKLY UPDATE EXTERNAL LINK NOTIFICATIONS
+    // =========================================================
+
+    private static final String WEEKLY_UPDATE_TYPE =
+        'weekly_update_link_added';
+
+    // Expected storage: plain HTTP(S) URLs, separated by whitespace,
+    // commas or semicolons. Split only before another URL to preserve
+    // delimiters that are part of a URL.
+    @TestVisible
+    private static Set<String> weeklyUpdateLinks(String rawValue) {
+        Set<String> links = new Set<String>();
+
+        if (String.isBlank(rawValue)) {
+            return links;
+        }
+
+        for (String part : rawValue.trim().split(
+            '(?i)[\\s,;]+(?=https?://)'
+        )) {
+            String link = part.trim();
+            String lowerLink = link.toLowerCase();
+
+            if (lowerLink.startsWith('https://') ||
+                lowerLink.startsWith('http://')) {
+                links.add(link);
+            }
+        }
+
+        return links;
+    }
+
+    @TestVisible
+    private static Boolean hasNewWeeklyUpdateLink(
+        String oldValue,
+        String newValue
+    ) {
+        Set<String> oldLinks = weeklyUpdateLinks(oldValue);
+
+        for (String link : weeklyUpdateLinks(newValue)) {
+            if (!oldLinks.contains(link)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void sendWeeklyUpdateNotifications(
+        List<Project__c> newProjects,
+        Map<Id, Project__c> oldProjectMap
+    ) {
+        System.debug(LoggingLevel.INFO,
+            'WEEKLY UPDATE CHECK STARTED. Records=' +
+            (newProjects == null ? 0 : newProjects.size()));
+
+        if (newProjects == null || newProjects.isEmpty()) {
+            return;
+        }
+
+        for (Project__c projectRec : newProjects) {
+            if (projectRec == null || projectRec.Id == null) {
+                System.debug(LoggingLevel.WARN,
+                    'WEEKLY UPDATE PUSH SKIPPED: Missing project.');
+                continue;
+            }
+
+            Project__c oldProject = oldProjectMap == null
+                ? null
+                : oldProjectMap.get(projectRec.Id);
+
+            String oldLink = oldProject == null
+                ? null
+                : oldProject.Weekly_Update_External_Link__c;
+            String newLink = projectRec.Weekly_Update_External_Link__c;
+
+            Boolean newUrlDetected = hasNewWeeklyUpdateLink(oldLink, newLink);
+            Boolean fieldChanged = oldLink == null
+                ? newLink != null
+                : !oldLink.equals(newLink);
+
+            // Do not print external URLs; they may contain access tokens.
+            System.debug(LoggingLevel.INFO,
+                'WEEKLY UPDATE DEBUG: Project=' + projectRec.Id +
+                ', Client=' + projectRec.Client__c +
+                ', IsInsert=' + (oldProjectMap == null) +
+                ', OldRecordFound=' + (oldProject != null) +
+                ', OldLinkAvailable=' + (!String.isBlank(oldLink)) +
+                ', NewLinkAvailable=' + (!String.isBlank(newLink)) +
+                ', FieldChanged=' + fieldChanged +
+                ', OldUrlCount=' + weeklyUpdateLinks(oldLink).size() +
+                ', NewUrlCount=' + weeklyUpdateLinks(newLink).size() +
+                ', NewUrlDetected=' + newUrlDetected +
+                ', QueueableJobsUsed=' + Limits.getQueueableJobs() +
+                ', QueueableJobsLimit=' + Limits.getLimitQueueableJobs());
+
+            if (projectRec.Client__c == null) {
+                System.debug(LoggingLevel.WARN,
+                    'WEEKLY UPDATE PUSH SKIPPED: Client__c is empty. Project=' +
+                    projectRec.Id);
+                continue;
+            }
+
+            if (!newUrlDetected) {
+                System.debug(LoggingLevel.INFO,
+                    'WEEKLY UPDATE PUSH SKIPPED: No new URL detected. Project=' +
+                    projectRec.Id);
+                continue;
+            }
+
+            // Preserve priority of all existing project notifications.
+            if (Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+                System.debug(LoggingLevel.ERROR,
+                    'WEEKLY UPDATE PUSH SKIPPED: Queueable limit reached. Project=' +
+                    projectRec.Id);
+                continue;
+            }
+
+            AreliaPushNotificationService.sendToContactAsync(
+                projectRec.Client__c,
+                'New Weekly Project Update',
+                'A new weekly progress update is available for your project. ' +
+                'Tap to view the latest updates.',
+                WEEKLY_UPDATE_TYPE,
+                String.valueOf(projectRec.Id),
+                projectRec.Id
+            );
+
+            System.debug(LoggingLevel.INFO,
+                'WEEKLY UPDATE PUSH QUEUED. Project=' + projectRec.Id);
+        }
+
+        System.debug(LoggingLevel.INFO, 'WEEKLY UPDATE CHECK FINISHED.');
+    }
+
     // =========================================================
     // AFTER INSERT
     //
@@ -227,6 +364,8 @@ public with sharing class AreliaProjectStatusNotificationHandler {
 
             sendProjectInitiated(projectRec);
         }
+
+        sendWeeklyUpdateNotifications(newProjects, null);
 
         System.debug(
             'PROJECT INSERT NOTIFICATION TRIGGER FINISHED'
@@ -508,6 +647,8 @@ public with sharing class AreliaProjectStatusNotificationHandler {
             );
         }
 
+
+        sendWeeklyUpdateNotifications(newProjects, oldProjectMap);
 
         System.debug(
             'PROJECT UPDATE NOTIFICATION TRIGGER FINISHED'
