@@ -1,44 +1,44 @@
 @RestResource(urlMapping='/mobileProjectStatus')
 global without sharing class MobileProjectStatusService {
-
     global class VendorDTO {
-        public String  vendorName;
-        public String  vendorCategory;
+        public String vendorName;
+        public String vendorCategory;
         public Decimal completionPercentage;
-        public Date    startDate;
-        public Date    endDate;
+        public Date startDate;
+        public Date endDate;
         public Decimal remainingTasks;
         public String status;
     }
 
     global class ProjectDTO {
-        public String  projectId;
-        public String  projectName;
-        public String  projectStatus;
-        public String  projectType;
+        public String projectId;
+        public String projectName;
+        public String projectStatus;
+        public String projectType;
+        public String weeklyUpdateExternalLink;
         public Decimal budget;
-        public Date    startDate;
-        public Date    endDate;
+        public Date startDate;
+        public Date endDate;
         public Decimal completionPercentage;
         public List<VendorDTO> vendors;
     }
 
     global class ResponseDTO {
         public Boolean success;
-        public String  message;
+        public String message;
         public List<ProjectDTO> projects;
     }
 
     @HttpPost
     global static ResponseDTO getProjects() {
-
         ResponseDTO resp = new ResponseDTO();
         resp.success = false;
         resp.projects = new List<ProjectDTO>();
 
         try {
-            String raw = RestContext.request.requestBody == null ? null
-                         : RestContext.request.requestBody.toString();
+            String raw = RestContext.request.requestBody == null
+                ? null
+                : RestContext.request.requestBody.toString();
 
             Map<String, Object> input = (raw == null || raw.trim() == '')
                 ? new Map<String, Object>()
@@ -50,10 +50,14 @@ global without sharing class MobileProjectStatusService {
                 return resp;
             }
 
-            // ✅ Correct: Project__c has Client__c lookup(Contact)
-            List<Project__c> projects = [SELECT Id, Name, Status__c, Supervisor_Estimated_Budget__c, Start_Date__c,
-                    Estimated_End_Date__c, Project_Completion_Status__c, Client__c, Type_Of_Project__c, Interior_Project_Type__r.Name 
-                    FROM Project__c WHERE Client__c = :contactId ORDER BY CreatedDate DESC];
+            List<Project__c> projects = [
+                SELECT Id, Name, Status__c, Supervisor_Estimated_Budget__c, Start_Date__c,
+                    Estimated_End_Date__c, Project_Completion_Status__c, Client__c,
+                    Type_Of_Project__c, Interior_Project_Type__r.Name, Weekly_Update_External_Link__c
+                FROM Project__c
+                WHERE Client__c = :contactId
+                ORDER BY CreatedDate DESC
+            ];
 
             for (Project__c p : projects) {
                 ProjectDTO dto = new ProjectDTO();
@@ -64,13 +68,18 @@ global without sharing class MobileProjectStatusService {
                 dto.startDate = p.Start_Date__c;
                 dto.endDate = p.Estimated_End_Date__c;
                 dto.completionPercentage = p.Project_Completion_Status__c;
-                dto.projectType = p.Type_Of_Project__c != null ? p.Type_Of_Project__c : (p.Interior_Project_Type__r != null ? p.Interior_Project_Type__r.Name : null);
-                
+                dto.projectType = p.Type_Of_Project__c != null
+                    ? p.Type_Of_Project__c
+                    : (p.Interior_Project_Type__r != null ? p.Interior_Project_Type__r.Name : null);
+                dto.weeklyUpdateExternalLink = p.Weekly_Update_External_Link__c;
                 dto.vendors = new List<VendorDTO>();
 
-                List<Vendor_Assignment__c> vas = [SELECT Vendor__r.Name,Vendor_Category__c, Completion__c, Vendor_Work_Start_Date__c,
+                List<Vendor_Assignment__c> vas = [
+                    SELECT Vendor__r.Name, Vendor_Category__c, Completion__c, Vendor_Work_Start_Date__c,
                         Vendor_Work_End_Date__c, Vendor_Tasks_Remaining_Percentage__c, Status__c, Project__c
-                        FROM Vendor_Assignment__c WHERE Project__c = :p.Id];
+                    FROM Vendor_Assignment__c
+                    WHERE Project__c = :p.Id
+                ];
 
                 for (Vendor_Assignment__c va : vas) {
                     VendorDTO v = new VendorDTO();
@@ -90,7 +99,6 @@ global without sharing class MobileProjectStatusService {
             resp.success = true;
             resp.message = 'Success';
             return resp;
-
         } catch (Exception e) {
             resp.success = false;
             resp.message = e.getMessage();

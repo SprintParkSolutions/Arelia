@@ -19,12 +19,22 @@ global with sharing class MobileLoginService {
         }
 
         List<Contact> contacts = [
-            SELECT Id, FirstName, LastName, Email
+            SELECT Id, FirstName, LastName, Email, Password__c
             FROM Contact
             WHERE Email = :username
               AND Password__c = :password
-            LIMIT 10
+            LIMIT 501
         ];
+
+        // SOQL Text equality is case-insensitive. Password authentication must be exact.
+        if (contacts.size() > 500) {
+            return new LoginResponse(false, 'Please contact support to access your account.', null, null);
+        }
+        for (Integer index = contacts.size() - 1; index >= 0; index--) {
+            if (contacts[index].Password__c == null || !contacts[index].Password__c.equals(password)) {
+                contacts.remove(index);
+            }
+        }
 
         if (contacts.isEmpty()) {
             return new LoginResponse(false, 'Invalid Username or Password', null, null);
