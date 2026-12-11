@@ -899,4 +899,60 @@ Sat: By Appointment</value>
         <shortDescription>Arelia_Client_Supervisor_Assigned_Email</shortDescription>
         <value>Arelia_Client_Supervisor_Assigned_Email</value>
     </labels>
+    <labels>
+        <fullName>Arelia_Case_Closure_Client_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Case Closure Client Template</shortDescription>
+        <value>Case_Closure_Client_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Case_Closure_Supervisor_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Case Closure Supervisor Template</shortDescription>
+        <value>Case_Closure_Supervisor_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Client_Case_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Client Case Template</shortDescription>
+        <value>Client_Case_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Opportunity_Case_Closure_Client_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Opportunity Case Closure Client Template</shortDescription>
+        <value>Opportunity_Case_Closure_Client_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Opportunity_Case_Closure_Supervisor_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Opportunity Case Closure Supervisor Template</shortDescription>
+        <value>Opportunity_Case_Closure_Supervisor_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Opportunity_Client_Case_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Opportunity Client Case Template</shortDescription>
+        <value>Opportunity_Client_Case_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Opportunity_Supervisor_Case_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Opportunity Supervisor Case Template</shortDescription>
+        <value>Opportunity_Supervisor_Case_Template</value>
+    </labels>
+    <labels>
+        <fullName>Arelia_Supervisor_Case_Template</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Arelia Supervisor Case Template</shortDescription>
+        <value>Supervisor_Case_Template</value>
+    </labels>
 </CustomLabels>
