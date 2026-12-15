@@ -9,7 +9,16 @@
  * -----------------------------------------------------------------------------
  */
 @IsTest
-private class RegistrationLeadRestTest {
+private with sharing class RegistrationLeadRestTest {
+
+
+    private static final String REGISTERED_ERROR = 'EMAIL_ALREADY_REGISTERED';
+    private static final String INVALID_EMAIL_MESSAGE = 'Please enter a valid email address.';
+    private static final String EMAIL_PARAMETER = 'email';
+    private static final String SOURCE_PARAMETER = 'sourceLeadId';
+    private static final String CACHE_HEADER = 'Cache-Control';
+    private static final String NO_STORE = 'no-store';
+
 
     private static final String ENDPOINT =
         '/services/apexrest/registration/leads';
@@ -40,6 +49,21 @@ private class RegistrationLeadRestTest {
      * REQUEST HELPERS
      * =========================================================
      */
+
+    private static final String FIRST_NAME_PARAMETER = 'firstName';
+    private static final String LAST_NAME_PARAMETER = 'lastName';
+    private static final String PHONE_PARAMETER = 'phone';
+    private static final String COMPANY_PARAMETER = 'companyName';
+    private static final String PASSWORD_PARAMETER = 'password';
+    private static final String CONFIRM_PARAMETER = 'confirmPassword';
+    private static final String VALIDATION_FAILURE_MESSAGE = 'Expected validation failure.';
+    private static final String FIRST_NAME_REQUIRED = 'First Name is required.';
+    private static final String BODY_REQUIRED = 'Request body is required.';
+    private static final String INVALID_SOURCE_ID = 'Invalid source Lead ID.';
+    private static final String LONG_PASSWORD = 'Password1234567890!!!';
+    private static final String SIGNUP_EMAIL = 'signup.success@example.com';
+    private static final String DELETED_SOURCE_EMAIL = 'deleted.source@example.com';
+    private static final String NO_CREDENTIALS_EMAIL = 'without.credentials@example.com';
 
     private static void prepareRequest(
         String requestBody
@@ -79,13 +103,13 @@ private class RegistrationLeadRestTest {
 
     private static Map<String, Object> createValidPayload() {
         return new Map<String, Object>{
-            'firstName' => VALID_FIRST_NAME,
-            'lastName' => VALID_LAST_NAME,
-            'email' => VALID_EMAIL,
-            'phone' => VALID_PHONE,
-            'companyName' => DEFAULT_COMPANY,
-            'password' => VALID_PASSWORD,
-            'confirmPassword' => VALID_PASSWORD
+            FIRST_NAME_PARAMETER => VALID_FIRST_NAME,
+            LAST_NAME_PARAMETER => VALID_LAST_NAME,
+            EMAIL_PARAMETER => VALID_EMAIL,
+            PHONE_PARAMETER => VALID_PHONE,
+            COMPANY_PARAMETER => DEFAULT_COMPANY,
+            PASSWORD_PARAMETER => VALID_PASSWORD,
+            CONFIRM_PARAMETER => VALID_PASSWORD
         };
     }
 
@@ -94,11 +118,11 @@ private class RegistrationLeadRestTest {
         String emailValue
     ) {
         return new Map<String, Object>{
-            'firstName' => VALID_FIRST_NAME,
-            'lastName' => VALID_LAST_NAME,
-            'email' => emailValue,
-            'phone' => VALID_PHONE,
-            'companyName' => DEFAULT_COMPANY
+            FIRST_NAME_PARAMETER => VALID_FIRST_NAME,
+            LAST_NAME_PARAMETER => VALID_LAST_NAME,
+            EMAIL_PARAMETER => emailValue,
+            PHONE_PARAMETER => VALID_PHONE,
+            COMPANY_PARAMETER => DEFAULT_COMPANY
         };
     }
 
@@ -119,28 +143,15 @@ private class RegistrationLeadRestTest {
                 Confirm_password__c = confirmPasswordValue
             );
 
-        insert leadRecord;
+        insert as system leadRecord;
 
         return leadRecord;
     }
 
 
-    private static String createLongValue(
-        Integer lengthValue
-    ) {
-        String resultValue = '';
-
-        for (
-            Integer indexValue = 0;
-            indexValue < lengthValue;
-            indexValue++
-        ) {
-            resultValue += 'A';
-        }
-
-        return resultValue;
+    private static String createLongValue(Integer lengthValue) {
+        return 'A'.repeat(lengthValue);
     }
-
 
     private static void assertBadRequest(
         RegistrationLeadRest.LeadResponse response,
@@ -186,12 +197,16 @@ private class RegistrationLeadRestTest {
         RestContext.response =
             new RestResponse();
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             RegistrationLeadRest.registerLead();
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'Request body is required.'
+            BODY_REQUIRED
         );
     }
 
@@ -200,12 +215,16 @@ private class RegistrationLeadRestTest {
     static void nullRequestBodyReturns400() {
         prepareRequest(null);
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             RegistrationLeadRest.registerLead();
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'Request body is required.'
+            BODY_REQUIRED
         );
     }
 
@@ -214,12 +233,16 @@ private class RegistrationLeadRestTest {
     static void blankRequestBodyReturns400() {
         prepareRequest('   ');
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             RegistrationLeadRest.registerLead();
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'Request body is required.'
+            BODY_REQUIRED
         );
     }
 
@@ -230,8 +253,12 @@ private class RegistrationLeadRestTest {
             '{"firstName":"Portal",'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             RegistrationLeadRest.registerLead();
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -246,8 +273,10 @@ private class RegistrationLeadRestTest {
             '["Portal","Customer"]'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             RegistrationLeadRest.registerLead();
+        Test.stopTest();
 
         System.assertEquals(
             500,
@@ -287,15 +316,19 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.remove(
-            'firstName'
+            FIRST_NAME_PARAMETER
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'First Name is required.'
+            FIRST_NAME_REQUIRED
         );
     }
 
@@ -306,16 +339,20 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'firstName',
+            FIRST_NAME_PARAMETER,
             null
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'First Name is required.'
+            FIRST_NAME_REQUIRED
         );
     }
 
@@ -326,16 +363,20 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'firstName',
+            FIRST_NAME_PARAMETER,
             'null'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'First Name is required.'
+            FIRST_NAME_REQUIRED
         );
     }
 
@@ -346,12 +387,16 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'lastName',
+            LAST_NAME_PARAMETER,
             ' '
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -366,11 +411,15 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.remove(
-            'email'
+            EMAIL_PARAMETER
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -385,12 +434,16 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'phone',
+            PHONE_PARAMETER,
             ''
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -421,23 +474,27 @@ private class RegistrationLeadRestTest {
                 'portal@.example.com'
             };
 
+        Test.startTest();
         for (String emailValue : invalidEmails) {
             Map<String, Object> payload =
                 createValidPayload();
 
             payload.put(
-                'email',
+                EMAIL_PARAMETER,
                 emailValue
             );
 
             RegistrationLeadRest.LeadResponse response =
                 invokeEndpoint(payload);
 
+            System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
+
             assertBadRequest(
                 response,
-                'Please enter a valid email address.'
+                INVALID_EMAIL_MESSAGE
             );
         }
+        Test.stopTest();
     }
 
 
@@ -460,17 +517,20 @@ private class RegistrationLeadRestTest {
                 '+91987654A210'
             };
 
+        Test.startTest();
         for (String phoneValue : invalidPhones) {
             Map<String, Object> payload =
                 createValidPayload();
 
             payload.put(
-                'phone',
+                PHONE_PARAMETER,
                 phoneValue
             );
 
             RegistrationLeadRest.LeadResponse response =
                 invokeEndpoint(payload);
+
+            System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
             assertBadRequest(
                 response,
@@ -478,6 +538,7 @@ private class RegistrationLeadRestTest {
                 + '(for example, +919876543210).'
             );
         }
+        Test.stopTest();
     }
 
 
@@ -493,12 +554,16 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             ''
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -513,12 +578,16 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             ''
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -533,17 +602,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             'Aa1!abc'
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'Aa1!abc'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -555,23 +628,27 @@ private class RegistrationLeadRestTest {
     @IsTest
     static void longPasswordReturns400() {
         String longPassword =
-            'Password1234567890!!!';
+            LONG_PASSWORD;
 
         Map<String, Object> payload =
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             longPassword
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             longPassword
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -586,17 +663,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             VALID_PASSWORD
         );
 
         payload.put(
-            'confirmPassword',
-            'Password1234567890!!!'
+            CONFIRM_PARAMETER,
+            LONG_PASSWORD
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -611,12 +692,16 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'Different1!'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -631,17 +716,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             'password1!'
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'password1!'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -656,17 +745,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             'PASSWORD1!'
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'PASSWORD1!'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -681,17 +774,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             'Password!'
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'Password!'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -706,17 +803,21 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'password',
+            PASSWORD_PARAMETER,
             'Password1'
         );
 
         payload.put(
-            'confirmPassword',
+            CONFIRM_PARAMETER,
             'Password1'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -739,16 +840,20 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             'INVALID-ID'
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'Invalid source Lead ID.'
+            INVALID_SOURCE_ID
         );
     }
 
@@ -761,16 +866,20 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             UserInfo.getUserId()
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
-            'Invalid source Lead ID.'
+            INVALID_SOURCE_ID
         );
     }
 
@@ -779,7 +888,7 @@ private class RegistrationLeadRestTest {
     static void deletedSourceLeadReturns404() {
         Lead sourceLead =
             createSourceLead(
-                'deleted.source@example.com',
+                DELETED_SOURCE_EMAIL,
                 VALID_PASSWORD,
                 VALID_PASSWORD
             );
@@ -787,20 +896,22 @@ private class RegistrationLeadRestTest {
         Id sourceLeadId =
             sourceLead.Id;
 
-        delete sourceLead;
+        delete as system sourceLead;
 
         Map<String, Object> payload =
             createConsultationPayload(
-                'deleted.source@example.com'
+                DELETED_SOURCE_EMAIL
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             sourceLeadId
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
 
         System.assertEquals(
             404,
@@ -837,12 +948,16 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             sourceLead.Id
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -855,23 +970,27 @@ private class RegistrationLeadRestTest {
     static void sourceLeadWithoutCredentialsReturns400() {
         Lead sourceLead =
             createSourceLead(
-                'without.credentials@example.com',
+                NO_CREDENTIALS_EMAIL,
                 null,
                 null
             );
 
         Map<String, Object> payload =
             createConsultationPayload(
-                'without.credentials@example.com'
+                NO_CREDENTIALS_EMAIL
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             sourceLead.Id
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
+
+        System.assertEquals(false, response.success, VALIDATION_FAILURE_MESSAGE);
 
         assertBadRequest(
             response,
@@ -892,8 +1011,8 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'email',
-            'signup.success@example.com'
+            EMAIL_PARAMETER,
+            SIGNUP_EMAIL
         );
 
         Test.startTest();
@@ -938,6 +1057,7 @@ private class RegistrationLeadRestTest {
                 Confirm_password__c
             FROM Lead
             WHERE Id = :response.leadId
+            WITH SYSTEM_MODE
         ];
 
         System.assertEquals(
@@ -953,7 +1073,7 @@ private class RegistrationLeadRestTest {
         );
 
         System.assertEquals(
-            'signup.success@example.com',
+            SIGNUP_EMAIL,
             createdLead.Email,
             'Email was not stored correctly.'
         );
@@ -986,12 +1106,12 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'phone',
+            PHONE_PARAMETER,
             VALID_LOCAL_PHONE
         );
 
         payload.remove(
-            'companyName'
+            COMPANY_PARAMETER
         );
 
         Test.startTest();
@@ -1032,6 +1152,7 @@ private class RegistrationLeadRestTest {
                 Confirm_password__c
             FROM Lead
             WHERE Id = :response.leadId
+            WITH SYSTEM_MODE
         ];
 
         System.assertEquals(
@@ -1066,7 +1187,7 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'sourceLeadId',
+            SOURCE_PARAMETER,
             sourceLead.Id
         );
 
@@ -1095,6 +1216,7 @@ private class RegistrationLeadRestTest {
                 Confirm_password__c
             FROM Lead
             WHERE Id = :response.leadId
+            WITH SYSTEM_MODE
         ];
 
         System.assertEquals(
@@ -1117,32 +1239,34 @@ private class RegistrationLeadRestTest {
             createValidPayload();
 
         payload.put(
-            'firstName',
+            FIRST_NAME_PARAMETER,
             '  Portal  '
         );
 
         payload.put(
-            'lastName',
+            LAST_NAME_PARAMETER,
             '  Client  '
         );
 
         payload.put(
-            'email',
+            EMAIL_PARAMETER,
             '  NORMALIZED.USER@EXAMPLE.COM  '
         );
 
         payload.put(
-            'phone',
+            PHONE_PARAMETER,
             '  +919876543210  '
         );
 
         payload.put(
-            'companyName',
+            COMPANY_PARAMETER,
             '  Arelia Space  '
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
 
         System.assertEquals(
             200,
@@ -1159,10 +1283,11 @@ private class RegistrationLeadRestTest {
                 Company
             FROM Lead
             WHERE Id = :response.leadId
+            WITH SYSTEM_MODE
         ];
 
         System.assertEquals(
-            'Portal',
+            VALID_FIRST_NAME,
             createdLead.FirstName,
             'First Name should be trimmed.'
         );
@@ -1180,7 +1305,7 @@ private class RegistrationLeadRestTest {
         );
 
         System.assertEquals(
-            '+919876543210',
+            VALID_PHONE,
             createdLead.Phone,
             'Phone should be trimmed.'
         );
@@ -1209,6 +1334,7 @@ private class RegistrationLeadRestTest {
                 duplicateEmail
             );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse firstResponse =
             invokeEndpoint(firstPayload);
 
@@ -1225,6 +1351,7 @@ private class RegistrationLeadRestTest {
 
         RegistrationLeadRest.LeadResponse secondResponse =
             invokeEndpoint(secondPayload);
+        Test.stopTest();
 
         System.assertEquals(
             true,
@@ -1242,6 +1369,7 @@ private class RegistrationLeadRestTest {
             SELECT Id
             FROM Lead
             WHERE Email = :duplicateEmail
+            WITH SYSTEM_MODE
         ];
 
         System.assertEquals(
@@ -1266,12 +1394,14 @@ private class RegistrationLeadRestTest {
             );
 
         payload.put(
-            'companyName',
+            COMPANY_PARAMETER,
             createLongValue(300)
         );
 
+        Test.startTest();
         RegistrationLeadRest.LeadResponse response =
             invokeEndpoint(payload);
+        Test.stopTest();
 
         System.assertEquals(
             400,
@@ -1296,5 +1426,166 @@ private class RegistrationLeadRestTest {
             response.message,
             'Salesforce DML error should be returned.'
         );
+    }
+
+    private static RegistrationLeadRest.LeadResponse checkEmail(String emailValue) {
+        Map<String, Object> payload = new Map<String, Object>{EMAIL_PARAMETER => emailValue};
+        prepareRequest(JSON.serialize(payload));
+        RestContext.request.addParameter('checkEmail', 'true');
+        return RegistrationLeadRest.registerLead();
+    }
+
+    private static void createClient(String emailValue, String passwordValue) {
+        Contact client = new Contact(
+            LastName = 'Portal Client', Email = emailValue, Password__c = passwordValue
+        );
+        insert as system client;
+    }
+
+    private static void assertAvailable(RegistrationLeadRest.LeadResponse response) {
+        System.assertEquals(200, RestContext.response.statusCode, 'Email should be available.');
+        System.assertEquals(true, response.success, 'Availability check should succeed.');
+        System.assertEquals(null, response.leadId, 'Availability check must not create a Lead.');
+        System.assertEquals(null, response.errorCode, 'No error code should be returned.');
+        System.assertEquals(null, response.message, 'No error message should be returned.');
+        assertNoCache();
+    }
+
+    private static void assertNoCache() {
+        System.assertEquals(NO_STORE, RestContext.response.headers.get(CACHE_HEADER),
+            'Email availability responses must not be cached.');
+    }
+
+    private static void assertRegistered(RegistrationLeadRest.LeadResponse response) {
+        assertBadRequest(response, System.Label.Portal_Signup_Email_Already_Registered);
+        System.assertEquals(REGISTERED_ERROR, response.errorCode, 'Incorrect duplicate error code.');
+    }
+
+    @IsTest
+    static void availableEmailDoesNotCreateLead() {
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(VALID_EMAIL);
+        Test.stopTest();
+        System.assertEquals(true, response.success, 'Unregistered email should be available.');
+        assertAvailable(response);
+        Integer leadCount = [SELECT COUNT() FROM Lead WHERE Email = :VALID_EMAIL WITH SYSTEM_MODE];
+        System.assertEquals(0, leadCount, 'Email check must not insert a Lead.');
+    }
+
+    @IsTest
+    static void checkMissingEmailReturns400() {
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(null);
+        Test.stopTest();
+        System.assertEquals(false, response.success, 'Missing email must fail.');
+        assertBadRequest(response, INVALID_EMAIL_MESSAGE);
+        System.assertEquals(null, response.errorCode, 'Invalid email is not a duplicate.');
+        assertNoCache();
+    }
+
+    @IsTest
+    static void checkInvalidEmailReturns400() {
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail('invalid-email');
+        Test.stopTest();
+        System.assertEquals(false, response.success, 'Invalid email must fail.');
+        assertBadRequest(response, INVALID_EMAIL_MESSAGE);
+        assertNoCache();
+    }
+
+    @IsTest
+    static void checkLongEmailReturns400() {
+        String longEmail = createLongValue(70) + '@example.com';
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(longEmail);
+        Test.stopTest();
+        System.assertEquals(false, response.success, 'Email longer than 80 characters must fail.');
+        assertBadRequest(response, INVALID_EMAIL_MESSAGE);
+        assertNoCache();
+    }
+
+    @IsTest
+    static void checkRegisteredLeadReturns400() {
+        createSourceLead(VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD);
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail('  ' + VALID_EMAIL.toUpperCase() + '  ');
+        Test.stopTest();
+        System.assertEquals(REGISTERED_ERROR, response.errorCode, 'Normalized email must match Lead.');
+        assertRegistered(response);
+        assertNoCache();
+    }
+
+    @IsTest
+    static void checkRegisteredContactReturns400() {
+        createClient(VALID_EMAIL, VALID_PASSWORD);
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(VALID_EMAIL);
+        Test.stopTest();
+        System.assertEquals(REGISTERED_ERROR, response.errorCode, 'Registered Contact must be detected.');
+        assertRegistered(response);
+        assertNoCache();
+    }
+
+    @IsTest
+    static void checkLeadWithoutPasswordReturns200() {
+        createSourceLead(VALID_EMAIL, null, null);
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(VALID_EMAIL);
+        Test.stopTest();
+        System.assertEquals(true, response.success, 'Consultation Lead must not block signup.');
+        assertAvailable(response);
+    }
+
+    @IsTest
+    static void checkContactWithoutPasswordReturns200() {
+        createClient(VALID_EMAIL, null);
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = checkEmail(VALID_EMAIL);
+        Test.stopTest();
+        System.assertEquals(true, response.success, 'Contact without credentials must not block signup.');
+        assertAvailable(response);
+    }
+
+    @IsTest
+    static void signupWithRegisteredLeadReturns400() {
+        createSourceLead(VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD);
+        Map<String, Object> payload = createValidPayload();
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = invokeEndpoint(payload);
+        Test.stopTest();
+        System.assertEquals(REGISTERED_ERROR, response.errorCode, 'Duplicate Lead signup must fail.');
+        assertRegistered(response);
+        Integer leadCount = [SELECT COUNT() FROM Lead WHERE Email = :VALID_EMAIL WITH SYSTEM_MODE];
+        System.assertEquals(1, leadCount, 'Duplicate signup must not insert another Lead.');
+    }
+
+    @IsTest
+    static void signupWithRegisteredContactReturns400() {
+        createClient(VALID_EMAIL, VALID_PASSWORD);
+        Map<String, Object> payload = createValidPayload();
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = invokeEndpoint(payload);
+        Test.stopTest();
+        System.assertEquals(REGISTERED_ERROR, response.errorCode, 'Duplicate Contact signup must fail.');
+        assertRegistered(response);
+        Integer leadCount = [SELECT COUNT() FROM Lead WHERE Email = :VALID_EMAIL WITH SYSTEM_MODE];
+        System.assertEquals(0, leadCount, 'Duplicate Contact signup must not insert a Lead.');
+    }
+
+    @IsTest
+    static void sourceWithoutConfirmPasswordCopiesPassword() {
+        Lead source = createSourceLead(VALID_EMAIL, VALID_PASSWORD, null);
+        Map<String, Object> payload = createConsultationPayload(VALID_EMAIL);
+        payload.put(SOURCE_PARAMETER, source.Id);
+        Test.startTest();
+        RegistrationLeadRest.LeadResponse response = invokeEndpoint(payload);
+        Test.stopTest();
+        System.assertEquals(true, response.success, 'Source registration should succeed.');
+        System.assertEquals(200, RestContext.response.statusCode, 'Expected successful registration.');
+        System.assertNotEquals(source.Id, response.leadId, 'A separate Lead should be created.');
+        Lead createdLead = [SELECT Enter_Password__c, Confirm_password__c FROM Lead
+            WHERE Id = :response.leadId WITH SYSTEM_MODE];
+        System.assertEquals(VALID_PASSWORD, createdLead.Enter_Password__c, 'Original password must be copied.');
+        System.assertEquals(VALID_PASSWORD, createdLead.Confirm_password__c, 'Confirmation must use original password.');
     }
 }

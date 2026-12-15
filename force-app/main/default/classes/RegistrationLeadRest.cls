@@ -1,6 +1,5 @@
 @RestResource(urlMapping='/registration/leads')
 global without sharing class RegistrationLeadRest {
-
     @HttpPost
     global static LeadResponse registerLead() {
 
@@ -74,6 +73,23 @@ global without sharing class RegistrationLeadRest {
                     payload,
                     'email'
                 );
+
+            if (requestValue.params.get('checkEmail') == 'true') {
+                RestContext.response.addHeader('Cache-Control', 'no-store');
+                email = String.isBlank(email) ? null : email.toLowerCase();
+                if (email == null || email.length() > 80 || !isValidEmail(email)) {
+                    RestContext.response.statusCode = 400;
+                    response.message = 'Please enter a valid email address.';
+                } else if (isRegisteredEmail(email)) {
+                    RestContext.response.statusCode = 400;
+                    response.message = System.Label.Portal_Signup_Email_Already_Registered;
+                    response.errorCode = 'EMAIL_ALREADY_REGISTERED';
+                } else {
+                    RestContext.response.statusCode = 200;
+                    response.success = true;
+                }
+                return response;
+            }
 
             String phone =
                 getStringValue(
@@ -289,12 +305,6 @@ global without sharing class RegistrationLeadRest {
             /*
              * =========================================
              * EMAIL FORMAT VALIDATION
-             *
-             * NOTE:
-             * This validates FORMAT only.
-             *
-             * It DOES NOT check whether the Email
-             * already exists in Salesforce.
              * =========================================
              */
             if (!isValidEmail(email)) {
@@ -467,17 +477,13 @@ global without sharing class RegistrationLeadRest {
 
                     return response;
                 }
+            }
 
-                /*
-                 * =====================================
-                 * DUPLICATE EMAIL VALIDATION REMOVED
-                 * =====================================
-                 *
-                 * DO NOT add existingProspects query.
-                 *
-                 * Same Email is intentionally allowed
-                 * to create multiple Lead records.
-                 */
+            if (sourceLead == null && isProspectAccountSignup && isRegisteredEmail(email)) {
+                RestContext.response.statusCode = 400;
+                response.message = System.Label.Portal_Signup_Email_Already_Registered;
+                response.errorCode = 'EMAIL_ALREADY_REGISTERED';
+                return response;
             }
 
             /*
@@ -674,6 +680,26 @@ global without sharing class RegistrationLeadRest {
         }
     }
 
+
+    private static Boolean isRegisteredEmail(String email) {
+        List<Lead> prospects = [
+            SELECT Id FROM Lead
+            WHERE Email = :email AND IsConverted = false AND Enter_Password__c != null
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        if (!prospects.isEmpty()) {
+            return true;
+        }
+
+        List<Contact> clients = [
+            SELECT Id FROM Contact
+            WHERE Email = :email AND Password__c != null
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        return !clients.isEmpty();
+    }
 
     /*
      * =============================================
@@ -1104,6 +1130,7 @@ global without sharing class RegistrationLeadRest {
         public Boolean success;
         public Id leadId;
         public String message;
+        public String errorCode;
 
         public LeadResponse(
             Boolean success,
