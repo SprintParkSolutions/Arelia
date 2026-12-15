@@ -955,4 +955,11 @@ Sat: By Appointment</value>
         <shortDescription>Arelia Supervisor Case Template</shortDescription>
         <value>Supervisor_Case_Template</value>
     </labels>
+    <labels>
+        <fullName>Portal_Signup_Email_Already_Registered</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Portal Signup Email Already Registered</shortDescription>
+        <value>This email address is already associated with an existing account. If you want to create a new project, please sign in using new email address.</value>
+    </labels>
 </CustomLabels>
