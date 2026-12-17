@@ -1,4 +1,16 @@
 public without sharing class CaseCreationEmailHandler {
+    private static Id getAreliaOrgWideEmailId() {
+        try {
+            String orgWideEmail = System.Label.Arelia_OWD;
+            List<OrgWideEmailAddress> orgWideEmails = [SELECT Id FROM OrgWideEmailAddress WHERE Address = :orgWideEmail LIMIT 1];
+            if (!orgWideEmails.isEmpty()) {return orgWideEmails[0].Id;}
+        } catch (Exception ex) {
+            System.debug(LoggingLevel.ERROR, 'Error retrieving org-wide email: ' + ex.getMessage());
+        }
+
+        return null;
+    }
+
     public static void linkSupervisorUser(List<Case> newCases) {
         try {
             Set<Id> projectIds = new Set<Id>();
@@ -80,11 +92,7 @@ public without sharing class CaseCreationEmailHandler {
                 return;
             }
 
-            Id orgWideEmailId = null;
-            try {
-                OrgWideEmailAddress owea = [SELECT Id FROM OrgWideEmailAddress LIMIT 1];
-                orgWideEmailId = owea.Id;
-            } catch (Exception e) { }
+            Id orgWideEmailId = getAreliaOrgWideEmailId();
 
             List<Messaging.SingleEmailMessage> mailsToSend = new List<Messaging.SingleEmailMessage>();
 
@@ -205,11 +213,7 @@ public without sharing class CaseCreationEmailHandler {
                 return;
             }
 
-            Id orgWideEmailId = null;
-            try {
-                OrgWideEmailAddress owea = [SELECT Id FROM OrgWideEmailAddress LIMIT 1];
-                orgWideEmailId = owea.Id;
-            } catch (Exception e) { }
+            Id orgWideEmailId = getAreliaOrgWideEmailId();
 
             List<Messaging.SingleEmailMessage> mailsToSend = new List<Messaging.SingleEmailMessage>();
 
