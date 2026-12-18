@@ -50,7 +50,9 @@ public without sharing class ProjectAdditionalBudgetController {
         @AuraEnabled public String name;
 
         @AuraEnabled public Decimal additionalBudget;
-        @AuraEnabled public Decimal supervisorEstimatedBudget;
+        //@AuraEnabled public Decimal supervisorEstimatedBudget;
+        // ✅ NEW FIELD (stored additional budget amount)
+        @AuraEnabled public Decimal totalAdditionalBudget;
 
         @AuraEnabled public String requestStatus;
         @AuraEnabled public Decimal pendingAmount;
@@ -110,7 +112,8 @@ public without sharing class ProjectAdditionalBudgetController {
         dto.name = p.Name;
 
         dto.additionalBudget = p.Additional_Budget__c;
-        dto.supervisorEstimatedBudget = p.Supervisor_Estimated_Budget__c;
+        //dto.supervisorEstimatedBudget = p.Supervisor_Estimated_Budget__c;
+        dto.totalAdditionalBudget = p.Total_Additional_Budget__c; // ✅ Added the total additional budget amount
 
         dto.requestStatus = safeString(p.Additional_Request_Status__c);
         dto.pendingAmount = p.Pending_Additional_Amount__c;
@@ -218,8 +221,8 @@ public without sharing class ProjectAdditionalBudgetController {
         Decimal amt = p.Pending_Additional_Amount__c;
 
         p.Additional_Budget__c = (p.Additional_Budget__c == null ? 0 : p.Additional_Budget__c) + amt;
-        p.Supervisor_Estimated_Budget__c =
-            (p.Supervisor_Estimated_Budget__c == null ? 0 : p.Supervisor_Estimated_Budget__c) + amt;
+        //p.Supervisor_Estimated_Budget__c = (p.Supervisor_Estimated_Budget__c == null ? 0 : p.Supervisor_Estimated_Budget__c) + amt;
+        p.Total_Additional_Budget__c = (p.Total_Additional_Budget__c == null ? 0 : p.Total_Additional_Budget__c) + amt;
 
         p.Additional_Request_Status__c = STATUS_APPROVED;
 
@@ -440,7 +443,7 @@ public without sharing class ProjectAdditionalBudgetController {
             'Additional_Budget_Rejection_Reason__c,Additional_Budget_ContentDocumentIds__c';
 
         if (includeBudgetFields) {
-            soql += ', Additional_Budget__c, Supervisor_Estimated_Budget__c';
+            soql += ', Additional_Budget__c, Total_Additional_Budget__c,Supervisor_Estimated_Budget__c';
         }
 
         soql += ' FROM Project__c WHERE Id = :projectId LIMIT 1';
