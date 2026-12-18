@@ -4,7 +4,6 @@ import getApprovalData from '@salesforce/apex/PaymentTermController.getApprovalD
 import submitDecision from '@salesforce/apex/PaymentTermController.submitDecision';
 import AreliaSiteRedirectUrlLabel from '@salesforce/label/c.Arelia_Site_Redirect_URL_Label';
 import LightningAlert from 'lightning/alert';
-import LightningConfirm from 'lightning/confirm';
 
 const USER_TYPE_MANAGER = 'Manager';
 const USER_TYPE_CLIENT = 'Client';
@@ -23,6 +22,12 @@ export default class PaymentTermApproval extends LightningElement {
     @track isProcessed = false;
     @track showSuccessModal = false;
     @track successMessage = '';
+    
+    // Custom Confirmation Modal Variables
+    @track showConfirmModal = false;
+    @track confirmMessage = '';
+    @track confirmTitle = '';
+    confirmAction = '';
 
     recordId;
     userType;
@@ -90,20 +95,16 @@ export default class PaymentTermApproval extends LightningElement {
         event.target.reportValidity();
     }
 
-    async handleApproveClick() {
+    handleApproveClick() {
         this.comments = '';
         this.showCommentBox = false;
 
-        const result = await LightningConfirm.open({
-            message: 'Are you sure you want to APPROVE these payment terms? This action cannot be undone.',
-            variant: 'header',
-            label: 'Confirm Approval',
-            theme: 'success'
-        });
-
-        if (result) {
-            this.submit(ACTION_APPROVE);
-        }
+        this.confirmMessage = 'Are you sure you want to APPROVE these payment terms? This action cannot be undone.';
+        this.confirmTitle = 'Confirm Approval';
+        this.confirmAction = ACTION_APPROVE;
+        
+        // Open custom modal instead of LightningConfirm
+        this.showConfirmModal = true;
     }
 
     handleRequestChangesClick() {
@@ -134,16 +135,22 @@ export default class PaymentTermApproval extends LightningElement {
 
         this.clearTextareaValidation();
 
-        const result = await LightningConfirm.open({
-            message: 'Are you sure you want to REQUEST CHANGES? The remarks will be sent to the team.',
-            variant: 'header',
-            label: 'Confirm Rejection',
-            theme: 'warning'
-        });
+        this.confirmMessage = 'Are you sure you want to REQUEST CHANGES? The remarks will be sent to the team.';
+        this.confirmTitle = 'Confirm Rejection';
+        this.confirmAction = ACTION_REJECT;
+        
+        // Open custom modal instead of LightningConfirm
+        this.showConfirmModal = true;
+    }
 
-        if (result) {
-            this.submit(ACTION_REJECT);
-        }
+    // New Handlers for Custom Confirmation Modal
+    handleConfirmCancel() {
+        this.showConfirmModal = false;
+    }
+
+    handleConfirmProceed() {
+        this.showConfirmModal = false;
+        this.submit(this.confirmAction);
     }
 
     submit(action) {

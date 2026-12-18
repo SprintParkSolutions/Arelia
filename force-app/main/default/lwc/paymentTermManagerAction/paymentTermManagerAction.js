@@ -41,7 +41,7 @@ export default class PaymentTermManagerAction extends LightningElement {
 
                     const termList = data.terms || [];
                     if (termList.length === 0) {
-                        this.terms = [{TempId: Date.now(), serialNumber: 1, Term_Label__c: "", Percentage__c: 0, Due_Date__c: null, Payment_Received__c: false}];
+                        this.terms = [{TempId: Date.now(), serialNumber: 1, Term_Label__c: "", Percentage__c: 0, Due_Date__c: null, Milestones__c: "", Payment_Received__c: false}];
                         this.isEditMode = !this.isProjectContext; 
                         this.showResumeBtn = false;
                     } else {
@@ -138,7 +138,7 @@ export default class PaymentTermManagerAction extends LightningElement {
     handleCancel() { this.fetchData(); this.isEditMode = false; this.showResumeBtn = false; }
     
     handleAddRow() { 
-        this.terms.push({TempId: Date.now(), serialNumber: this.terms.length+1, Term_Label__c:"", Percentage__c:0, Due_Date__c: null, Payment_Received__c: false}); 
+        this.terms.push({TempId: Date.now(), serialNumber: this.terms.length+1, Term_Label__c:"", Percentage__c:0, Due_Date__c: null, Milestones__c: "", Payment_Received__c: false}); 
         this.calculateTotal(); 
     }
 

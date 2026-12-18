@@ -132,6 +132,7 @@ global without sharing class ProspectPaymentTermsMobileController {
                         'Term_Label__c, ' +
                         'Percentage__c, ' +
                         'Due_Date__c, ' +
+                        'Milestones__c, ' +
                         'Payment_Received__c ' +
                     'FROM Payment_Term__c ' +
                     'WHERE Opportunity__c = :opportunityId ' +
@@ -178,6 +179,11 @@ global without sharing class ProspectPaymentTermsMobileController {
                 termData.put(
                     'dueDate',
                     term.Due_Date__c
+                );
+
+                termData.put(
+                    'milestones',
+                    term.Milestones__c
                 );
 
                 termData.put(
