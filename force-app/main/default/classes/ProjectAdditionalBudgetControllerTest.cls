@@ -21,7 +21,7 @@ private class ProjectAdditionalBudgetControllerTest {
         Project__c p = new Project__c(
             Name = 'Test Project',
             Additional_Budget__c = 1000,
-            Supervisor_Estimated_Budget__c = 2000,
+            Total_Additional_Budget__c = 2000,
             Client_Email__c = 'client@test.com'
         );
 
@@ -140,7 +140,7 @@ private class ProjectAdditionalBudgetControllerTest {
 
         Project__c updated = [
             SELECT Additional_Budget__c,
-                   Supervisor_Estimated_Budget__c,
+                   Total_Additional_Budget__c,
                    Pending_Additional_Amount__c,
                    Pending_Additional_Reason__c,
                    Additional_Request_Status__c,
@@ -149,7 +149,7 @@ private class ProjectAdditionalBudgetControllerTest {
         ];
 
         System.assertEquals(1300, updated.Additional_Budget__c, 'Additional budget should increase.');
-        System.assertEquals(2300, updated.Supervisor_Estimated_Budget__c, 'Supervisor budget should increase.');
+        System.assertEquals(2300, updated.Total_Additional_Budget__c, 'Supervisor budget should increase.');
         System.assertEquals(null, updated.Pending_Additional_Amount__c, 'Pending amount should be cleared.');
         System.assertEquals(null, updated.Pending_Additional_Reason__c, 'Pending reason should be cleared.');
         System.assertEquals('Approved', updated.Additional_Request_Status__c, 'Status should be Approved.');
@@ -199,7 +199,7 @@ private class ProjectAdditionalBudgetControllerTest {
         Project__c p = [
             SELECT Id,
                    Additional_Budget__c,
-                   Supervisor_Estimated_Budget__c,
+                   Total_Additional_Budget__c,
                    Additional_Request_Status__c,
                    Pending_Additional_Amount__c,
                    Pending_Additional_Reason__c
@@ -228,11 +228,11 @@ private class ProjectAdditionalBudgetControllerTest {
 
         // Ensure no changes
         Project__c after = [
-            SELECT Additional_Budget__c, Supervisor_Estimated_Budget__c
+            SELECT Additional_Budget__c, Total_Additional_Budget__c
             FROM Project__c WHERE Id = :p.Id
         ];
         System.assertEquals(1000, after.Additional_Budget__c, 'Additional budget must remain unchanged.');
-        System.assertEquals(2000, after.Supervisor_Estimated_Budget__c, 'Supervisor budget must remain unchanged.');
+        System.assertEquals(2000, after.Total_Additional_Budget__c, 'Supervisor budget must remain unchanged.');
     }
 
     /* =========================================================
