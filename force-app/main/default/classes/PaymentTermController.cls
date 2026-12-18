@@ -165,11 +165,11 @@ public without sharing class PaymentTermController {
 
     private static List<Payment_Term__c> fetchTerms(Id recordId, String sObjName) {
         if (sObjName == 'Opportunity') {
-            return [SELECT Id, Name, Term_Label__c, Percentage__c, Due_Date__c, Payment_Received__c 
+            return [SELECT Id, Name, Term_Label__c, Milestones__c, Percentage__c, Due_Date__c, Payment_Received__c 
                     FROM Payment_Term__c WHERE Opportunity__c = :recordId ORDER BY Due_Date__c ASC];
         } 
         if (sObjName == 'Project__c') {
-            return [SELECT Id, Name, Term_Label__c, Percentage__c, Due_Date__c, Payment_Received__c 
+            return [SELECT Id, Name, Term_Label__c, Milestones__c, Percentage__c, Due_Date__c, Payment_Received__c 
                     FROM Payment_Term__c WHERE Project__c = :recordId ORDER BY Due_Date__c ASC];
         }
         return new List<Payment_Term__c>();
