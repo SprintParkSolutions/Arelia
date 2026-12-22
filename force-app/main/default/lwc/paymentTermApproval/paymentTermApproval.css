@@ -140,7 +140,8 @@
 
 .installment-panel {
     width: 100%;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
     border-radius: 18px;
     border: 1px solid rgba(212, 175, 55, 0.3);
     background:
@@ -154,8 +155,14 @@
 .installment-header,
 .installment-row {
     display: grid;
-    grid-template-columns: 90px minmax(0, 1.7fr) 130px minmax(170px, 1fr);
+    grid-template-columns:
+        72px
+        minmax(170px, 0.85fr)
+        100px
+        150px
+        minmax(280px, 1.75fr);
     width: 100%;
+    min-width: 780px;
     align-items: stretch;
 }
 
@@ -236,6 +243,20 @@
     color: var(--pearl-soft);
     font-weight: 650;
     white-space: nowrap;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.installment-milestone-cell {
+    justify-content: flex-start;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.installment-header-cell.installment-date-cell {
+    white-space: normal;
 }
 
 .installment-number {
@@ -276,7 +297,6 @@
 /* Safety fallback if old wrapper remains somewhere */
 .responsive-table-container {
     overflow: hidden;
-    scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
@@ -496,6 +516,7 @@
     justify-content: center;
     padding: 20px;
     background: radial-gradient(circle at center, rgba(13, 13, 13, 0.84), rgba(0, 0, 0, 0.96));
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 }
 
@@ -623,7 +644,13 @@
 
     .installment-header,
     .installment-row {
-        grid-template-columns: 48px minmax(0, 1.28fr) 62px minmax(86px, 0.95fr);
+        grid-template-columns:
+            48px
+            minmax(115px, 0.8fr)
+            62px
+            96px
+            minmax(200px, 1.7fr);
+        min-width: 540px;
     }
 
     .installment-header-cell {

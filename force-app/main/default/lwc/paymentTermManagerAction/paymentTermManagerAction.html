@@ -30,6 +30,7 @@
                         <div class="slds-col slds-size_4-of-12">Term Name</div>
                         <div class="slds-col slds-size_2-of-12">Percentage</div>
                         <div class="slds-col slds-size_3-of-12">Due Date</div>
+                        <div class="slds-col slds-size_2-of-12">Milestones</div>
                         <div class="slds-col slds-size_2-of-12">Paid?</div>
                     </div>
                     <template for:each={terms} for:item="term" for:index="index">
@@ -40,6 +41,7 @@
                             <div class="slds-col slds-size_3-of-12">
                                 <lightning-formatted-date-time value={term.Due_Date__c}></lightning-formatted-date-time>
                             </div>
+                            <div class="slds-col slds-size_2-of-12 slds-hyphenate">{term.Milestones__c}</div>
                             <div class="slds-col slds-size_2-of-12">
                                 <lightning-input 
                                     type="checkbox" 
@@ -74,6 +76,7 @@
                             <div class="slds-col slds-size_4-of-12">Term Name</div>
                             <div class="slds-col slds-size_2-of-12">Percentage</div>
                             <div class="slds-col slds-size_3-of-12">Due Date</div>
+                            <div class="slds-col slds-size_2-of-12">Milestones</div>
                             <div class="slds-col slds-size_1-of-12">Paid?</div>
                             <div class="slds-col slds-size_1-of-12"></div>
                         </div>
@@ -87,6 +90,7 @@
                                     <div class="slds-col slds-size_3-of-12">
                                         <lightning-formatted-date-time value={term.Due_Date__c}></lightning-formatted-date-time>
                                     </div>
+                                    <div class="slds-col slds-size_2-of-12 slds-hyphenate">{term.Milestones__c}</div>
                                     <div class="slds-col slds-size_1-of-12">
                                         <template if:true={term.Payment_Received__c}>
                                             <lightning-icon icon-name="utility:check" size="x-small" variant="success"></lightning-icon>
@@ -109,6 +113,17 @@
                                     </div>
                                     <div class="slds-col slds-size_3-of-12">
                                         <lightning-input type="date" variant="label-hidden" data-index={index} data-field="Due_Date__c" value={term.Due_Date__c} onchange={handleChange}></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_2-of-12">
+                                        <lightning-input
+                                            type="text"
+                                            label="Milestones"
+                                            variant="label-hidden"
+                                            data-index={index}
+                                            data-field="Milestones__c"
+                                            value={term.Milestones__c}
+                                            onchange={handleChange}>
+                                        </lightning-input>
                                     </div>
                                     <div class="slds-col slds-size_1-of-12">
                                         <lightning-input type="checkbox" variant="label-hidden" data-index={index} data-field="Payment_Received__c" checked={term.Payment_Received__c} onchange={handleChange}></lightning-input>
