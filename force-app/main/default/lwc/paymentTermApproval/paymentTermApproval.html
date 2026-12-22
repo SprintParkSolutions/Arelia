@@ -40,6 +40,9 @@
                         <div class="installment-header-cell installment-date-cell">
                             Fulfillment Date
                         </div>
+                        <div class="installment-header-cell installment-milestone-cell">
+                            Milestones
+                        </div>
                     </div>
 
                     <template for:each={terms} for:item="term">
@@ -70,6 +73,7 @@
                                     year="numeric">
                                 </lightning-formatted-date-time>
                             </div>
+                            <div class="installment-cell installment-milestone-cell">{term.Milestones__c}</div>
                         </div>
                     </template>
                 </div>
@@ -111,11 +115,9 @@
                             <textarea
                                 id="amendmentComments"
                                 class="native-amendment-textarea"
-                                value={comments}
                                 oninput={handleCommentChange}
                                 placeholder="Enter specific revision instructions here..."
-                                required>
-                            </textarea>
+                                required>{comments}</textarea>
 
                             <div class="button-container amendment-button-container slds-m-top_medium">
                                 <button class="arelia-btn btn-back" onclick={handleBackClick}>
@@ -138,6 +140,25 @@
                         </p>
                     </div>
                 </template>
+            </div>
+        </template>
+
+        <!-- NEW CONFIRMATION MODAL -->
+        <template if:true={showConfirmModal}>
+            <div class="custom-modal-backdrop">
+                <section class="custom-modal-box animate-fade-in" role="dialog" aria-modal="true">
+                    <h2 class="success-title">{confirmTitle}</h2>
+                    <p class="success-message">{confirmMessage}</p>
+
+                    <div class="button-container slds-m-top_medium">
+                        <button class="arelia-btn btn-back" onclick={handleConfirmCancel}>
+                            Cancel
+                        </button>
+                        <button class="arelia-btn btn-approve" onclick={handleConfirmProceed}>
+                            Confirm
+                        </button>
+                    </div>
+                </section>
             </div>
         </template>
 
