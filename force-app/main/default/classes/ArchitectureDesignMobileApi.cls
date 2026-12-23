@@ -173,6 +173,7 @@ global without sharing class ArchitectureDesignMobileApi {
             Opportunity__c,
             Opportunity__r.Name,
             Status__c,
+            Manager_Approval__c,
             Comments__c,
             External_File_Link__c,
             CreatedDate
@@ -191,6 +192,7 @@ global without sharing class ArchitectureDesignMobileApi {
             Opportunity__c,
             Opportunity__r.Name,
             Status__c,
+            Manager_Approval__c,
             Comments__c,
             External_File_Link__c,
             CreatedDate
@@ -347,6 +349,12 @@ global without sharing class ArchitectureDesignMobileApi {
                 item.put(
                     'status',
                     design.Status__c
+                );
+
+
+                item.put(
+                    'managerApproval',
+                    design.Manager_Approval__c
                 );
 
 
