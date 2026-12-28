@@ -3,8 +3,9 @@
     <fullName>External_File_Link__c</fullName>
     <description>Optional link to a Google Drive/OneDrive file or folder, used when a design file (video, 3D render, etc.) is too large to upload directly as a Salesforce File.</description>
     <label>External File Link</label>
-    <required>false</required>
+    <length>131072</length>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Url</type>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
 </CustomField>
