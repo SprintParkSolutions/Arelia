@@ -1,6 +1,6 @@
 /* --- DESKTOP FIRST STYLES --- */
-.container { 
-    background-color: #ffffff; 
+.container {
+    background-color: #ffffff;
 }
 
 /* Headers */
@@ -10,45 +10,59 @@
     border-radius: 6px;
     margin-bottom: 10px;
     border-left: 5px solid #0176d3;
-    display: flex; 
+    display: flex;
     align-items: center;
 }
-.section-title { 
-    font-size: 1rem; 
-    font-weight: 700; 
-    color: #014486; 
-    text-transform: uppercase; 
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #014486;
+    text-transform: uppercase;
 }
 
 /* Responsive Table Wrapper */
 .table-responsive {
     width: 100%;
-    overflow-x: auto; 
-    -webkit-overflow-scrolling: touch; 
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     margin-bottom: 10px;
 }
 
 /* Tables */
-.styled-table { 
-    width: 100%; 
-    border-collapse: separate; 
-    border-spacing: 0 5px; 
-    min-width: 550px; /* REDUCED to prevent scrollbar in Quick Action modal */
+.styled-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 5px;
+    min-width: 550px;
+    /* REDUCED to prevent scrollbar in Quick Action modal */
 }
+
 .styled-table.small-table {
-    min-width: 350px; 
+    min-width: 350px;
 }
-.styled-table thead th { 
-    font-size: 0.75rem; 
-    color: #696969; 
-    font-weight: 600; 
-    text-transform: uppercase; 
-    padding: 0 0 5px 5px; 
-    border-bottom: 2px solid #dddbda; 
+
+.styled-table thead th {
+    font-size: 0.75rem;
+    color: #696969;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0 0 5px 5px;
+    border-bottom: 2px solid #dddbda;
 }
-.styled-table tbody tr:hover { background-color: #f8f9fb; }
-.styled-table td { padding: 5px; vertical-align: middle; }
-.input-field { margin-bottom: 0; }
+
+.styled-table tbody tr:hover {
+    background-color: #f8f9fb;
+}
+
+.styled-table td {
+    padding: 5px;
+    vertical-align: middle;
+}
+
+.input-field {
+    margin-bottom: 0;
+}
 
 /* Total Bar */
 .total-container {
@@ -58,53 +72,204 @@
     padding: 20px;
     margin-top: 25px;
 }
-.grand-total-label { font-size: 0.9rem; color: #555; text-transform: uppercase; font-weight: 600; }
-.grand-total-amount { font-size: 2rem; font-weight: 800; color: #2e844a; }
+
+.grand-total-label {
+    font-size: 0.9rem;
+    color: #555;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.grand-total-amount {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #2e844a;
+}
 
 /* File Upload */
-.file-upload-section { 
-    border: 2px dashed #dddbda; 
-    background-color: #fafaf9; 
-    border-radius: 6px; 
-    padding: 15px; 
-    text-align: center; 
+.file-upload-section {
+    border: 2px dashed #dddbda;
+    background-color: #fafaf9;
+    border-radius: 6px;
+    padding: 15px;
+    text-align: center;
 }
-.add-btn { margin-top: 5px; font-weight: 600; }
+
+.add-btn {
+    margin-top: 5px;
+    font-weight: 600;
+}
 
 /* Desktop Button Spacing */
 .action-buttons {
     display: flex;
     justify-content: flex-end;
 }
-.btn-spacing { margin-right: 0.75rem; }
+
+.btn-spacing {
+    margin-right: 0.75rem;
+}
 
 
 /* --- MOBILE RESPONSIVE OVERRIDES --- */
 @media screen and (max-width: 768px) {
-    .container { padding: 5px; }
-    
-    .section-header { padding: 8px 10px; }
-    .section-title { font-size: 0.9rem; }
-    
+    .container {
+        padding: 5px;
+    }
+
+    .section-header {
+        padding: 8px 10px;
+    }
+
+    .section-title {
+        font-size: 0.9rem;
+    }
+
     .total-container {
         padding: 15px;
     }
-    
-    .grand-total-label { 
-        margin-top: 20px; 
-        font-size: 0.8rem; 
+
+    .grand-total-label {
+        margin-top: 20px;
+        font-size: 0.8rem;
     }
-    .grand-total-amount { font-size: 1.8rem; }
+
+    .grand-total-amount {
+        font-size: 1.8rem;
+    }
 
     .action-buttons {
         display: flex;
         flex-direction: column;
         gap: 12px;
     }
-    
-    .btn-spacing { margin-right: 0; }
+
+    .btn-spacing {
+        margin-right: 0;
+    }
+
     .action-buttons lightning-button {
         width: 100%;
-        --sds-c-button-stretch: 100%; 
+        --sds-c-button-stretch: 100%;
     }
+}
+
+/* --- SALESFORCE WHITE & BLUE CONFIRMATION MODAL --- */
+.arelia-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(24, 50, 71, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+.arelia-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    box-shadow: 0 16px 40px rgba(9, 26, 62, 0.22);
+    text-align: center;
+    color: #181818;
+    overflow: hidden;
+}
+
+.arelia-modal-eyebrow {
+    background: #f3f6fa;
+    border-bottom: 1px solid #e5e9f0;
+    padding: 10px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #014486;
+}
+
+.arelia-modal-title {
+    margin: 18px 24px 8px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #014486;
+}
+
+.arelia-modal-message {
+    margin: 0 24px 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #44546a;
+}
+
+.arelia-modal-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 24px 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #f4f7fb;
+    border: 1px solid #d8e2ef;
+    font-size: 13px;
+    font-weight: 600;
+    color: #014486;
+}
+
+.arelia-modal-summary strong {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0b5cab;
+}
+
+.arelia-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e5e9f0;
+    flex-wrap: wrap;
+}
+
+.arelia-modal-btn {
+    min-width: 112px;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.arelia-modal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.arelia-modal-ghost {
+    background: #ffffff;
+    color: #0176d3;
+    border: 1px solid #c9c9c9;
+}
+
+.arelia-modal-ghost:hover:not(:disabled) {
+    background: #f4f6f9;
+    border-color: #0176d3;
+}
+
+.arelia-modal-gold {
+    background: #0176d3;
+    color: #ffffff;
+    border: 1px solid #0176d3;
+    box-shadow: 0 2px 6px rgba(1, 118, 211, 0.25);
+}
+
+.arelia-modal-gold:hover:not(:disabled) {
+    background: #015fb2;
+    border-color: #015fb2;
 }
