@@ -4,7 +4,6 @@ import getBudgetReview from '@salesforce/apex/OpportunityBudgetReviewController.
 import submitDecision from '@salesforce/apex/OpportunityBudgetReviewController.submitDecision';
 import AreliaSiteRedirectUrlLabel from '@salesforce/label/c.Arelia_Site_Redirect_URL_Label';
 import LightningAlert from 'lightning/alert';
-import LightningConfirm from 'lightning/confirm';
 
 const USER_TYPE_CLIENT = 'Client';
 const ACTION_APPROVE = 'Approve';
@@ -22,6 +21,12 @@ export default class BudgetReviewApproval extends LightningElement {
     @track isProcessed = false;
     @track showSuccessModal = false;
     @track successMessage = '';
+    
+    // New variables for custom confirmation modal
+    @track showConfirmModal = false;
+    @track confirmMessage = '';
+    @track confirmTitle = '';
+    confirmAction = '';
 
     recordId;
     userType;
@@ -124,24 +129,18 @@ export default class BudgetReviewApproval extends LightningElement {
         event.target.reportValidity();
     }
 
-    async handleApproveClick() {
+    handleApproveClick() {
         this.comments = '';
         this.showCommentBox = false;
 
-        const message = this.isClient
+        this.confirmMessage = this.isClient
             ? 'Are you sure you want to APPROVE this budget? This will send it to the Manager.'
             : 'Are you sure you want to provide FINAL APPROVAL? This will lock the budget.';
-
-        const result = await LightningConfirm.open({
-            message,
-            variant: 'header',
-            label: 'Confirm Approval',
-            theme: 'success'
-        });
-
-        if (result) {
-            this.submit(ACTION_APPROVE);
-        }
+        this.confirmTitle = 'Confirm Approval';
+        this.confirmAction = ACTION_APPROVE;
+        
+        // Open custom modal instead of LightningConfirm
+        this.showConfirmModal = true;
     }
 
     handleRequestChangesClick() {
@@ -171,16 +170,22 @@ export default class BudgetReviewApproval extends LightningElement {
 
         this.clearTextareaValidation();
 
-        const result = await LightningConfirm.open({
-            message: 'Are you sure you want to request changes?',
-            variant: 'header',
-            label: 'Confirm Request',
-            theme: 'warning'
-        });
+        this.confirmMessage = 'Are you sure you want to request changes?';
+        this.confirmTitle = 'Confirm Request';
+        this.confirmAction = ACTION_REJECT;
+        
+        // Open custom modal instead of LightningConfirm
+        this.showConfirmModal = true;
+    }
 
-        if (result) {
-            this.submit(ACTION_REJECT);
-        }
+    // New Handlers for Custom Modal
+    handleConfirmCancel() {
+        this.showConfirmModal = false;
+    }
+
+    handleConfirmProceed() {
+        this.showConfirmModal = false;
+        this.submit(this.confirmAction);
     }
 
     submit(action) {
