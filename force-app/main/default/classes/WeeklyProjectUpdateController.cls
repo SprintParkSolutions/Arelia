@@ -5,11 +5,8 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class WeeklyProjectUpdateController {
 
-    /**
-     * @description Returns the projects supervised by the running user, most recently started first.
-     * @return Project__c records where Supervisor_User__c is the current user.
-     */
-    @AuraEnabled(cacheable=true)
+   
+ @AuraEnabled(cacheable=true)
     public static List<Project__c> getSupervisorProjects() {
         return [
             SELECT Id,
@@ -26,15 +23,7 @@ public with sharing class WeeklyProjectUpdateController {
         ];
     }
 
-    /**
-     * @description Sends the weekly progress update email for a project to its client,
-     * CC'ing the supervisor and the management distribution list.
-     * @param projectId Project__c Id the update is for.
-     * @param weeklySummary Free-text summary of the week's progress.
-     * @param fileIds ContentDocument Ids to share as public file links in the email.
-     * @param externalFileLink Optional Google Drive/OneDrive link, used when a file (e.g. a
-     * large video) is too big to upload directly and is shared as an external link instead.
-     */
+
     @AuraEnabled
     public static void sendWeeklyEmail(Id projectId, String weeklySummary, List<Id> fileIds, String externalFileLink) {
         Project__c proj = [
@@ -57,7 +46,8 @@ public with sharing class WeeklyProjectUpdateController {
 
         Integer weekNo = 1;
         if (proj.Start_Date__c != null) {
-            weekNo = (Date.today().daysBetween(proj.Start_Date__c) / 7) + 1;
+            Integer daysDiff = proj.Start_Date__c.daysBetween(Date.today());
+            weekNo = daysDiff >= 0 ? (daysDiff / 7) + 1 : 1;
         }
 
         EmailTemplate tpl = [
