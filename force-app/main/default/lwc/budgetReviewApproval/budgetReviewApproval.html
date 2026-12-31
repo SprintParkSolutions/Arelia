@@ -162,10 +162,9 @@
                                 <textarea
                                     id="budgetRemarks"
                                     class="budget-remarks-textarea"
-                                    value={comments}
                                     oninput={handleCommentChange}
                                     placeholder="Enter your remarks here..."
-                                    required>
+                                    required>{comments}
                                 </textarea>
 
                                 <div class="button-container amendment-button-container slds-m-top_medium">
@@ -198,6 +197,25 @@
                 </div>
             </template>
 
+        </template>
+        
+        <!-- NEW CONFIRMATION MODAL -->
+        <template if:true={showConfirmModal}>
+            <div class="custom-modal-backdrop">
+                <div class="custom-modal-box animate-pop-in">
+                    <h2 class="success-title">{confirmTitle}</h2>
+                    <p class="success-message">{confirmMessage}</p>
+
+                    <div class="button-container slds-m-top_medium">
+                        <button class="arelia-btn btn-back" onclick={handleConfirmCancel}>
+                            Cancel
+                        </button>
+                        <button class="arelia-btn btn-approve" onclick={handleConfirmProceed}>
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            </div>
         </template>
 
         <template if:true={showSuccessModal}>

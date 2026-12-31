@@ -81,6 +81,7 @@
     letter-spacing: 0.04em;
     background: linear-gradient(135deg, var(--arelia-gold-light), var(--arelia-gold), var(--arelia-gold-muted));
     -webkit-background-clip: text;
+    background-clip: text; /* <-- Added standard property */
     -webkit-text-fill-color: transparent;
     text-shadow: 0 16px 42px var(--arelia-glow);
 }
@@ -479,6 +480,7 @@
     justify-content: center;
     padding: 20px;
     background: rgba(0, 0, 0, 0.78);
+    -webkit-backdrop-filter: blur(7px); /* <-- Added WebKit prefix for Safari */
     backdrop-filter: blur(7px);
 }
 
